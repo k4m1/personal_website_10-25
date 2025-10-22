@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Contact</title>
+        <link rel="stylesheet" href="https://unpkg.com/@sakun/system.css" />
+    </head>
+    <body>
+        <h1>Contact</h1>
+
+        <form
+            id="contactForm"
+            method="POST"
+            action="https://example.com/contact-endpoint"
+        >
+            <label>
+                Name:
+                <input type="text" name="name" required /> </label
+            ><br /><br />
+
+            <label>
+                Email:
+                <input type="email" name="email" required /> </label
+            ><br /><br />
+
+            <label>
+                Message:<br />
+                <textarea name="message" rows="6" required></textarea></label
+            ><br /><br />
+
+            <!-- Honeypot (hidden from humans, visible to bots) -->
+            <div style="display: none">
+                <label
+                    >Leave this blank:
+                    <input type="text" name="contact_number" value="" />
+                </label>
+            </div>
+
+            <!-- Dynamic challenge (JS will fill this) -->
+            <div id="challenge"></div>
+
+            <button type="submit" class="btn" id="submitBtn" disabled>
+                Send
+            </button>
+        </form>
+
+        <noscript>
+            <p>
+                <strong
+                    >This form requires JavaScript to send your message.</strong
+                >
+            </p>
+        </noscript>
+
+        <script>
+            (function () {
+                const form = document.getElementById("contactForm");
+                const challengeDiv = document.getElementById("challenge");
+                const submitBtn = document.getElementById("submitBtn");
+
+                // simple random arithmetic challenge
+                const a = Math.floor(Math.random() * 10);
+                const b = Math.floor(Math.random() * 10);
+                const answer = a + b;
+
+                // create challenge input
+                challengeDiv.innerHTML = `
+        <label>
+          What is ${a} + ${b}?
+          <input type="text" id="challengeInput" required>
+        </label><br><br>
+      `;
+
+                submitBtn.disabled = false;
+
+                form.addEventListener("submit", function (e) {
+                    const honeypot = form
+                        .querySelector('[name="contact_number"]')
+                        .value.trim();
+                    if (honeypot !== "") {
+                        // Bot filled in the honeypot → silently cancel
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    const userAnswer = document
+                        .getElementById("challengeInput")
+                        .value.trim();
+                    if (userAnswer !== String(answer)) {
+                        e.preventDefault();
+                        alert(
+                            "Please solve the simple math question correctly.",
+                        );
+                        return false;
+                    }
+
+                    // Optional: disable the submit button to prevent re-submission
+                    submitBtn.disabled = true;
+                });
+            })();
+        </script>
+    </body>
+</html>
